@@ -145,8 +145,6 @@ namespace Front.Control
             if (string.IsNullOrEmpty(TypeReturn))
                 TypeReturn = "AllPayments";
 
-
-
         }
         public void Init(MainWindow pMW) { MW = pMW; }
 
@@ -314,6 +312,7 @@ namespace Front.Control
 
         private void _ButtonPaymentCash(object sender, RoutedEventArgs e)
         {
+            FileLogger.WriteLogMessage(this, "_ButtonPaymentCash", $"MoneySum =>{MoneySum} MoneySumToRound=>{MoneySumToRound} MoneySum => {MoneySum} ChangeSumPaymantDecimal=>{ChangeSumPaymantDecimal} RestMoney=>{RestMoney} ");
             //MW.PaymentWindowKSO_UC.EquipmentStatusInPayment.Text = "";
             MW.EquipmentInfo = string.Empty;
             MW.GiveRest = (double)RestMoney;
