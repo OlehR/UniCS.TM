@@ -239,6 +239,8 @@ namespace Front.Equipments
                 Global.Message?.Invoke("Розрахунок готівкою тимчасово недоступний через брак коштів для видачі решти! Можлива оплата лише карткою!", eTypeMessage.Warning);
             }
             FileLogger.WriteLogMessage(this, System.Reflection.MethodBase.GetCurrentMethod().Name, $"CodeReceipt=>{MW.curReceipt?.CodeReceipt}");
+            Bl.db.InsertReceiptEvent(new ReceiptEvent(MW.curReceipt) { ResolvedAt = StartScan, EventType = eReceiptEventType.StartReceipt, EventName = "Початок Чека" });
+
         }
 
         public void SetCurReceipt(Receipt pReceipt, bool IsRefresh = true)

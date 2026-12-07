@@ -343,6 +343,7 @@ namespace Front.Equipments
                 if (R.StateReceipt == eStateReceipt.Print || R.StateReceipt == eStateReceipt.Send)
                 {
                     EF.Print(R);
+                    Bl.db.InsertReceiptEvent(new ReceiptEvent(MW.curReceipt) { ResolvedAt = StartScan, EventType = eReceiptEventType.EndReceipt, EventName = "Кінець Чека" });
                 }
                 SetStateView(eStateMainWindows.WaitInput);
                 if (TextError != null)

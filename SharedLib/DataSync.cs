@@ -810,7 +810,7 @@ Replace("{Kassa}", Math.Abs(pReceiptWares.IdWorkplace - 60).ToString()).Replace(
             catch (Exception e)
             { FileLogger.WriteLogMessage(this, MethodBase.GetCurrentMethod().Name, e); }
             if (Result == null && !string.IsNullOrEmpty(pFC.Phone))
-                bl.OnCustomWindow?.Invoke(new CustomWindow(eWindows.Info, $"Клієнта з номером {pFC.Phone} не знайдено в базі!"));
+                bl.OnCustomWindow?.Invoke(new CustomWindow(eWindows.Info, $"Клієнта з номером {pFC.Phone} не знайдено в базі!"));                   
             return Result;
         }
 

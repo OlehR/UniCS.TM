@@ -843,6 +843,9 @@ namespace SharedLib
             Task.Run(async () =>
             {
                 ModelMID.Client cl = await ds.GetDiscount(pFC);
+                if (cl != null && (cl.SumBonus != 0 || cl.Wallet != 0 || cl.PercentBonus != 0))
+                    db.InsertReceiptEvent(new ReceiptEvent(pIdReceipt) { ResolvedAt = DateTime.Now, EventType = eReceiptEventType.BonusInfo, SumFiscal= cl.PercentBonus, TotalAmount= cl.SumBonus, EventName = (new { cl.SumBonus,cl.Wallet,cl.PercentBonus,cl.SumMoneyBonus }).ToJSON() });
+
                 if (pFC.Client != null)
                 {
                     //cl = await ds.Ds1C.GetBonusAsync(pFC.Client, pFC.CodeWarehouse);

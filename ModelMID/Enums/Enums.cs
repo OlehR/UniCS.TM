@@ -386,7 +386,10 @@ namespace ModelMID
         ReceiptWithRefund = 6,
         Paid = 7,
         GarbageOnWeight = 8,
-        Other = 9
+        Other = 9,
+        StartReceipt = 10,
+        EndReceipt = 11,
+        BonusInfo = 12,
     }
 
     public enum TypeSaveWeight
