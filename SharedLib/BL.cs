@@ -843,7 +843,7 @@ namespace SharedLib
             {
                 ModelMID.Client cl = await ds.GetDiscount(pFC);
                 if (cl != null && (cl.SumBonus != 0 || cl.Wallet != 0 || cl.PercentBonus != 0))
-                    db.InsertReceiptEvent(new ReceiptEvent(pIdReceipt) { ResolvedAt = DateTime.Now, EventType = eReceiptEventType.BonusInfo, SumFiscal= cl.PercentBonus, TotalAmount= cl.SumBonus, EventName = (new { cl.SumBonus,cl.Wallet,cl.PercentBonus,cl.SumMoneyBonus }).ToJSON() });
+                    db.InsertReceiptEvent(new ReceiptEvent(pIdReceipt) { ResolvedAt = DateTime.Now, EventType = eReceiptEventType.BonusInfo, SumFiscal= cl.PercentBonus, TotalAmount= cl.SumBonus, EventName = (new {cl.CodeClient, cl.SumBonus,cl.Wallet,cl.PercentBonus,cl.SumMoneyBonus }).ToJSON() });
 
                 if (pFC.Client != null)
                 {
