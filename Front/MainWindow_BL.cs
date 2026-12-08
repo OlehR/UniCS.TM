@@ -206,7 +206,7 @@ namespace Front
                 SetClient();
                 if (Client.BirthDay > new DateTime(1900, 1, 1))
                     if (Client.BirthDay.AddYears(18).Date <= DateTime.Now.Date)
-                        Bl.AddEventAge(curReceipt);
+                        Bl.AddEventAge(curReceipt, "Вік підтверджено через карточку");
 
                 if (Client != null && State == eStateMainWindows.FindClientByPhone)
                     State = eStateMainWindows.WaitInput;

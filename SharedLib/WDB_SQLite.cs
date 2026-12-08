@@ -797,6 +797,7 @@ insert into RECEIPT_Event(
     Resolved_At,
     Refund_Amount,
     Fiscal_Number,
+    SumFiscal,
     Payment_Type,
     Total_Amount
     ) VALUES
@@ -811,6 +812,7 @@ insert into RECEIPT_Event(
     @ResolvedAt,
     @RefundAmount,
     @FiscalNumber,
+    @SumFiscal,
     @PaymentType,
     @TotalAmount);";
             return dbRC.ExecuteNonQuery<ReceiptEvent>(SqlInsertReceiptEvent, pRE) > 0;

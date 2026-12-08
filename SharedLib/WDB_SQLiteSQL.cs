@@ -28,7 +28,7 @@ DROP INDEX IF exists id_FiscalArticle;--Ver=>15
 CREATE UNIQUE INDEX id_FiscalArticle ON FiscalArticle(IdWorkplacePay,CodeWares);--Ver=>15
 CREATE UNIQUE INDEX id_FiscalArticle_PLU ON FiscalArticle(IdWorkplacePay,PLU);--Ver=>16";
 
-        public readonly int VerRC = 34;
+        public readonly int VerRC = 35;
         readonly string SqlUpdateRC = @"alter TABLE WARES_RECEIPT            add Fix_Weight NUMBER NOT NULL DEFAULT 0;--Ver=>0
 alter TABLE WARES_RECEIPT_PROMOTION  add TYPE_DISCOUNT  INTEGER  NOT NULL  DEFAULT (12);--Ver=>0
 alter TABLE wares_receipt            add Priority INTEGER  NOT NULL DEFAULT 0;--Ver=>0
@@ -78,6 +78,7 @@ alter TABLE LOG_RRO add id INTEGER DEFAULT 0;--Ver=>33
 alter TABLE payment add TypeInstallment INTEGER NOT NULL DEFAULT 0;--Ver=>34
 alter TABLE payment add AgreementNum TEXT;--Ver=>34
 alter TABLE payment add AmountOfParts INTEGER NOT NULL DEFAULT 0;--Ver=>34
+alter TABLE RECEIPT_Event add SumFiscal NUMBER NOT NULL DEFAULT 0;--Ver=>35
 ";
        
         readonly string SqlCreateConfigTable = @"
@@ -93,7 +94,6 @@ alter TABLE payment add AmountOfParts INTEGER NOT NULL DEFAULT 0;--Ver=>34
             DNSName TEXT,
             TypeWorkplace INTEGER  NOT NULL DEFAULT 0,
             SettingsEx TEXT
-
             );
         CREATE UNIQUE INDEX id_WORKPLACE ON WORKPLACE(ID_WORKPLACE);
 
@@ -314,6 +314,7 @@ CREATE INDEX id_payment ON payment(CODE_RECEIPT);
             Resolved_At DATETIME,
             Refund_Amount NUMBER,
             Fiscal_Number TEXT,
+            SumFiscal NUMBER Not null default 0,
             Payment_Type INTEGER,
             Total_Amount NUMBER
             );
@@ -1027,7 +1028,8 @@ select ID_WORKPLACE as IdWorkplace,    CODE_PERIOD as CodePeriod,    CODE_RECEIP
     Resolved_At as ResolvedAt,
     Refund_Amount as RefundAmount,
     Fiscal_Number as FiscalNumber,
-    Payment_Type as PaymentType,
+    SumFiscal,
+    Payment_Type as PaymentType,    
     Total_Amount as TotalAmount
   from RECEIPT_Event  where id_workplace = @IdWorkplace and code_period = @CodePeriod and code_receipt = @CodeReceipt; --and EVENT_TYPE > 0;";
 

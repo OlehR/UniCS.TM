@@ -694,10 +694,9 @@ namespace SharedLib
             return Id > 0;
         }       
 
-        public void AddEventAge(Receipt pRecipt)
+        public void AddEventAge(Receipt pRecipt, string pMessage= "Вік підтверджено" )
         {
-            ReceiptEvent el = new ReceiptEvent(pRecipt) { EventType = eReceiptEventType.AgeRestrictedProduct, EventName = "Вік підтверджено", CreatedAt = DateTime.Now };
-
+            ReceiptEvent el = new ReceiptEvent(pRecipt) { EventType = eReceiptEventType.AgeRestrictedProduct, EventName = pMessage, CreatedAt = DateTime.Now };
             db.InsertReceiptEvent(el);
             pRecipt.ReceiptEvent = pRecipt.ReceiptEvent == null ? new List<ReceiptEvent> { el } : pRecipt.ReceiptEvent.Append<ReceiptEvent>(el);
         }
