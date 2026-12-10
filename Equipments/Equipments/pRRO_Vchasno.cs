@@ -80,6 +80,7 @@ namespace Front.Equipments.Implementation
         {
             List<LogRRO> res = null;
             Responce<ResponceReceipt> Res = null;
+            string r = null;
             if (!IsOpenWorkDay) OpenWorkDay();
             if (!IsOpenWorkDay) return new LogRRO(pR) { CodeError = -1, Error = "Не вдалось відкрити зміну" };
 
@@ -90,7 +91,7 @@ namespace Front.Equipments.Implementation
                 //pR.Payment = RealPay;
                 ApiRRO d = new(pR, this) { token = Token, device = Device, tag = pR.NumberReceiptRRO };
                 string dd = d.ToJSON();
-                var r = RequestAsync($"{Url}", HttpMethod.Post, dd, TimeOut, "application/json");
+                r = RequestAsync($"{Url}", HttpMethod.Post, dd, TimeOut, "application/json");
                 FileLogger.WriteLogMessage(this, System.Reflection.MethodBase.GetCurrentMethod().Name, $"{dd} =>{r}");
                 Res = JsonConvert.DeserializeObject<Responce<ResponceReceipt>>(r);
                 GetFiscalInfo(pR, Res);
@@ -110,22 +111,23 @@ namespace Front.Equipments.Implementation
                 }
             if (IsOpenDrawerProgram)
                 OpenMoneyBox();
-            return GetLogRRO(pR, Res, pR.TypeReceipt == eTypeReceipt.Sale ? eTypeOperation.Sale : eTypeOperation.Refund, Res?.info?.printinfo?.sum_topay ?? 0m,0, pR.GetTypePay );
+            return GetLogRRO(pR, Res, pR.TypeReceipt == eTypeReceipt.Sale ? eTypeOperation.Sale : eTypeOperation.Refund, Res?.info?.printinfo?.sum_topay ?? 0m,0, pR.GetTypePay, pJSON: r);
 
         }
 
         public override LogRRO IssueOfCash(Receipt pR)
         {
+            string r=null;
             Responce<ResponceReceipt> Res = null;
             if (pR.IssueOfCash != null) //&& Res!=null && Res.res==0
             {
                 pR.Wares = null;
                 ApiRRO d = new(pR, this, true) { token = Token, device = Device, tag = pR.NumberReceiptRRO + "_IC" };
                 string dd = d.ToJSON();
-                var r = RequestAsync($"{Url}", HttpMethod.Post, dd, TimeOut, "application/json");
+                r = RequestAsync($"{Url}", HttpMethod.Post, dd, TimeOut, "application/json");
                 Res = JsonConvert.DeserializeObject<Responce<ResponceReceipt>>(r);
             }
-            return GetLogRRO(pR, Res, eTypeOperation.IssueOfCash, Res?.info?.printinfo?.sum_topay ?? 0m);
+            return GetLogRRO(pR, Res, eTypeOperation.IssueOfCash, Res?.info?.printinfo?.sum_topay ?? 0m, pJSON: r);
         }
 
         public override LogRRO PrintCopyReceipt(int parNCopy = 1)
@@ -135,7 +137,7 @@ namespace Front.Equipments.Implementation
             var r = RequestAsync($"{Url}", HttpMethod.Post, dd, TimeOut, "application/json");
             Responce<ResponceReceipt> Res = JsonConvert.DeserializeObject<Responce<ResponceReceipt>>(r);
 
-            return GetLogRRO(new IdReceipt() { IdWorkplace = Global.IdWorkPlace, CodePeriod = Global.GetCodePeriod() }, Res, eTypeOperation.CopyReceipt, Res?.info?.printinfo?.sum_topay ?? 0m);
+            return GetLogRRO(new IdReceipt() { IdWorkplace = Global.IdWorkPlace, CodePeriod = Global.GetCodePeriod() }, Res, eTypeOperation.CopyReceipt, Res?.info?.printinfo?.sum_topay ?? 0m, pJSON: r);
         }
 
         override public LogRRO PrintNoFiscalReceipt(IEnumerable<string> pR)
@@ -154,7 +156,7 @@ namespace Front.Equipments.Implementation
             var Res = JsonConvert.DeserializeObject<Responce<ResponceReceipt>>(r);
             if (IsOpenDrawerProgram)
                 OpenMoneyBox();
-            return GetLogRRO(new IdReceipt() { CodePeriod = Global.GetCodePeriod(), IdWorkplace = Global.IdWorkPlace }, Res, eTypeOperation.NoFiscalReceipt);
+            return GetLogRRO(new IdReceipt() { CodePeriod = Global.GetCodePeriod(), IdWorkplace = Global.IdWorkPlace }, Res, eTypeOperation.NoFiscalReceipt, pJSON: r);
 
         }
 
@@ -185,7 +187,7 @@ namespace Front.Equipments.Implementation
             decimal SumRefund = Res?.info?.pays?.Sum(el => el.sum_m + el.round_mu - el.round_md) ?? 0;
             if (IsOpenDrawerProgram)
                 OpenMoneyBox();
-            return GetLogRRO<ResponceReport>(pIdR, Res, IsZ ? eTypeOperation.ZReport : eTypeOperation.XReport, Sum, SumRefund);
+            return GetLogRRO<ResponceReport>(pIdR, Res, IsZ ? eTypeOperation.ZReport : eTypeOperation.XReport, Sum, SumRefund, pJSON: r);
         }
 
         override public bool PeriodZReport(IdReceipt pIdR, DateTime pBegin, DateTime pEnd, bool IsFull = true)
@@ -214,7 +216,7 @@ namespace Front.Equipments.Implementation
             Responce<ResponceReport> Res = JsonConvert.DeserializeObject<Responce<ResponceReport>>(r);
             if (IsOpenDrawerProgram)
                 OpenMoneyBox();
-            return GetLogRRO(pIdR, Res, pSum > 0 ? eTypeOperation.MoneyIn : eTypeOperation.MoneyIn, pSum);
+            return GetLogRRO(pIdR, Res, pSum > 0 ? eTypeOperation.MoneyIn : eTypeOperation.MoneyIn, pSum,pJSON: r);
         }
 
         override public StatusEquipment TestDevice()
@@ -248,7 +250,7 @@ namespace Front.Equipments.Implementation
             return r.info?.safe ?? -1m;
         }
 
-        LogRRO GetLogRRO<Ob>(IdReceipt pIdR, Responce<Ob> pR, eTypeOperation pTypeOperation, decimal pSum = 0m, decimal pRefund = 0m, eTypePay pTypePay=eTypePay.None)
+        LogRRO GetLogRRO<Ob>(IdReceipt pIdR, Responce<Ob> pR, eTypeOperation pTypeOperation, decimal pSum = 0m, decimal pRefund = 0m, eTypePay pTypePay=eTypePay.None, string pJSON = null)
         {
             var aa = pR.info as ResponseInfo;
             var rr = pR.info as ResponceReceipt;
@@ -270,7 +272,7 @@ namespace Front.Equipments.Implementation
                 Error = pR.errortxt,
                 CodeError = pR.res,
                 TextReceipt = TextReceipt,
-                JSON = pR.ToJSON(),
+                JSON = pJSON ?? pR.ToJSON(),
                 SUM = pSum,
                 SumRefund = pRefund,
                 TypePay= pTypePay
