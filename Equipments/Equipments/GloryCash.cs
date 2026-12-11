@@ -1,6 +1,5 @@
 ﻿using ECRCommXLib;
 using Equipments.Equipments.Glory;
-using Front.Equipments.Implementation.ModelVchasno;
 using Front.Equipments.Utils;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;

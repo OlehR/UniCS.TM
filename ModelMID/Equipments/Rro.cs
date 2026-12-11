@@ -237,9 +237,9 @@ namespace Front.Equipments
         /// <param name="pTXT"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public ReportXZ GetReport(string pTXT) { throw new NotImplementedException(); }
+        //public ReportXZ GetReport(string pTXT) { throw new NotImplementedException(); }
     }
-
+    /*
     public class SumReport
     {
         public eTypePay TypePay { get; set; }
@@ -303,5 +303,5 @@ namespace Front.Equipments
         /// Службове Вилучення
         /// </summary>
         public decimal MoveMoneyOut { get; set; }
-    }
+    }*/
 }

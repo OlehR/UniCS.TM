@@ -1,29 +1,18 @@
 ﻿using Microsoft.Extensions.Configuration;
-using System;
-using System.Linq;
-using Front.Equipments.Virtual;
 using Microsoft.Extensions.Logging;
 using ModelMID.DB;
 using ModelMID;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Text;
 using System.Timers;
 using Utils;
 using Front.Equipments.Utils;
-
 using Front.Equipments.Implementation.FP700_Model;
 using Timer = System.Timers.Timer;
 using SharedLib;
 using System.Data;
-using System.Threading;
 using System.Diagnostics;
-using Front.Equipments.Implementation.ModelVchasno;
 //using System.Windows.Forms;
-using System.Windows.Markup;
-using ModernExpo.SelfCheckout.Entities.CommandServer;
 
 namespace Front.Equipments
 {
