@@ -168,7 +168,7 @@ namespace Front.Equipments
 
                             Bl.SetStateReceipt(MW.curReceipt, eStateReceipt.StartPay);
                             decimal sum = R.WorkplacePays[i].Sum;
-                            FileLogger.WriteLogMessage(this, System.Reflection.MethodBase.GetCurrentMethod().Name, $"Sum={sum}", eTypeLog.Expanded);
+                            FileLogger.WriteLogMessage(this, System.Reflection.MethodBase.GetCurrentMethod().Name, $"{pTP} pSumCash={pSumCash} R.WorkplacePays=>{R.WorkplacePays[i].ToJSON()}", eTypeLog.Expanded);
                             SetStateView(eStateMainWindows.ProcessPay);
 
                             eTypeSound Sound = eTypeSound.InsertCardIntoBankTerminal;

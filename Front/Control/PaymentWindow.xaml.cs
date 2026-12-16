@@ -22,12 +22,18 @@ namespace Front.Control
     public partial class PaymentWindow : UserControl, INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler PropertyChanged;
+        /// <summary>
+        /// Введена касиром сума готівки
+        /// </summary>
         public string ChangeSumPaymant { get; set; } = "";
         public decimal ChangeSumPaymantDecimal { get { decimal res = 0; decimal.TryParse(ChangeSumPaymant, out res); return res; } }
 
         decimal MoneySum;
         public decimal SumCashDisbursement { get; set; } = 0;
         public decimal SumMaxWallet { get; set; } = 0;
+        /// <summary>
+        /// Чи можна скористатись бонусами (Є достатньо бонусів)
+        /// </summary>
         public bool IsPaymentBonuses { get; set; } = true;
         public bool IsManagement => Global.Settings.IsManagement;
         public bool IsManagementCard => Global.Settings.IsManagementCard;
@@ -52,7 +58,11 @@ namespace Front.Control
         public decimal SumUseWalletUp { get { return SumUseWallet > 0 ? SumUseWallet : 0; } }
         public decimal SumUseWalletDown { get { return SumUseWallet < 0 ? -SumUseWallet : 0; } }
         public Receipt curReceipt { get { return MW?.curReceipt; } }
-        public decimal RestMoney { get; set; }
+        /// <summary>
+        /// Решта яку потрібно видати клієнту 
+        /// </summary>
+        public decimal RestMoney => ChangeSumPaymantDecimal >= 0 ? Math.Round((ChangeSumPaymantDecimal - Convert.ToDecimal(MoneySumToRound)), 2) : 0;
+                
         public bool IsCashPayment
         {
             get
@@ -68,8 +78,14 @@ namespace Front.Control
         }
 
         public decimal MoneySumToRound { get; set; }
+        /// <summary>
+        /// Доступна сума кешбеку для оплати
+        /// </summary>
         public decimal CashBackMoneySum { get; set; }
-        public bool IsCashBackPay { get; set; } = false;
+        /// <summary>
+        /// Чи доступна оплата кешбеком.
+        /// </summary>
+        public bool IsCashBackPay => CashBackMoneySum > 0 && Global.IdWorkPlaces.Count() == 1;
 
         MainWindow MW;
 
@@ -91,7 +107,9 @@ namespace Front.Control
         {
             InitializeComponent();
         }
-
+        /// <summary>
+        /// Запускається при прорисовці вікна (Початкові налаштування)
+        /// </summary>
         public void UpdatePaymentWindow()
         {
             if (MW.curReceipt?.RefundId != null)
@@ -154,8 +172,7 @@ namespace Front.Control
             MW.IsCashBackPay = false;
             MoneySumToRound = pMoneySum;
             CashBackMoneySum = pSumCashBack;
-            SumCashDisbursement = 0;
-            IsCashBackPay = CashBackMoneySum > 0 && Global.IdWorkPlaces.Count() == 1;
+            SumCashDisbursement = 0;           
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCashBackPay)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MoneySumToRound)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CashBackMoneySum)));
@@ -164,7 +181,9 @@ namespace Front.Control
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ChangeSumPaymant)));
 
             EnteringPriceManually = false;
-            CalculateReturn();
+
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RestMoney)));
+
         }
         private void ChangeSumPaymentButton(object sender, RoutedEventArgs e)
         {
@@ -393,15 +412,7 @@ namespace Front.Control
             ChangeSumPaymant = sum.Text;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IsCashPayment"));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("ChangeSumPaymant"));
-            CalculateReturn();
-        }
-
-        private void CalculateReturn()
-        {
-            if (ChangeSumPaymantDecimal >= 0) // це поле це таж сама ціна просто з строки в decimal
-                RestMoney = Math.Round((ChangeSumPaymantDecimal - Convert.ToDecimal(MoneySumToRound)), 2); //решта
-            else
-                RestMoney = 0;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RestMoney)));
         }
 
         /// <summary>
@@ -421,7 +432,7 @@ namespace Front.Control
             }
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MoneySumToRound)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCashPayment)));
-            CalculateReturn();
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RestMoney)));
         }
 
         /// <summary>
@@ -472,7 +483,7 @@ namespace Front.Control
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ChangeSumPaymant)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(MoneySumToRound)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCashPayment)));
-                CalculateReturn();
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(RestMoney)));
             };
         }
 

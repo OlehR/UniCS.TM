@@ -94,7 +94,7 @@ namespace ModelMID
         public string NumberReceipt1C { get { return Prefix + OnlyNumberReceipt1C; } }
         public string NumberReceiptMain1C { get { return PrefixMain + OnlyNumberReceipt1C; } }
 
-        public string OnlyNumberReceipt1C { get { return (CodePeriod >= 20250101 ? $"{DTPeriod.Month:X1}{DTPeriod.Day:D2}" : Convert.ToInt32(Math.Floor((DTPeriod - new DateTime(2019, 01, 01)).TotalDays)).ToString("D4")) + CodeReceipt.ToString("D4"); } }
+        public string OnlyNumberReceipt1C { get { return (CodePeriod >= 20250101 ? $"{DTPeriod.Month:X1}{DTPeriod.Day:D2}" : Convert.ToInt32(Math.Floor((DTPeriod - new DateTime(2019, 01, 01)).TotalDays)).ToString("D4")) + (CodeReceipt%10000 ).ToString("D4"); } }
         /// <summary>
         /// Унікальний номер чека  коли 2 підприємця і 2 чека 
         /// </summary>
@@ -102,7 +102,7 @@ namespace ModelMID
         {
             get { return (DTPeriod.Year >= 2025 ? DTPeriod.Year.ToString() : "") + "_" + NumberReceipt1C + (IdWorkplacePay > 0 ? $"_{IdWorkplacePay}" : ""); }
         }
-        public string NumberReceipt1CNew { get { return $"{Prefix}-{CodeReceipt:D6}"; } }
+        //public string NumberReceipt1CNew { get { return $"{Prefix}-{CodeReceipt:D6}"; } }
 
         public int GetNumberCashDesk
         {

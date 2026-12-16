@@ -338,14 +338,14 @@ namespace Front.Equipments.Implementation
 
             TextReport.Add(PrintTwoColums("Сума", (pR.SumCreditCard > 0 ? pR.SumCreditCard : SumCash).ToString("F2")));
             decimal sumReceiptFiscal = SumReceiptFiscal(pR);
-
+            decimal sumRoundReceiptFiscal = Rro.GetSumRoundCash(sumReceiptFiscal);
             decimal roundFiscal = 0;
             if (SumCash > 0)
             {
-                roundFiscal = SumCash - sumReceiptFiscal;
+                roundFiscal = sumRoundReceiptFiscal - sumReceiptFiscal;
                 if (Math.Abs(roundFiscal) > 0.5m)
                 {
-                    string  Text=$"Помилка при розрахунку чеку! Округлення не може бути більше 50 копійок! SumCash=>{SumCash} sumReceiptFiscal=>{sumReceiptFiscal}";
+                    string  Text=$"Помилка при розрахунку чеку! Округлення не може бути більше 50 копійок! SumCash=>{SumCash} sumReceiptFiscal=>{sumReceiptFiscal} sumRoundReceiptFiscal=>{sumRoundReceiptFiscal}";
                     FileLogger.WriteLogMessage(this, System.Reflection.MethodBase.GetCurrentMethod().Name, Text);
                     throw new Exception(Environment.NewLine + Text + Environment.NewLine + StrError);
                 }
