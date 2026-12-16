@@ -373,7 +373,7 @@ namespace Front.Equipments.Implementation
         public override BatchTotals PrintX(int pIdWorkPlace = 0)
         {
             byte MerchantId = GetMechantIdByIdWorkPlace(pIdWorkPlace);
-            SendCommand(eCommand.Audit, new { merchantId = MerchantId.ToString() }.ToJSON(), 90 * 1000);
+            SendCommand(eCommand.Audit, new { merchantId = MerchantId.ToString(), getTotals = true }.ToJSON(), 90 * 1000);
             return ResBatchTotals;
         }
 
