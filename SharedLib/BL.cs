@@ -940,6 +940,7 @@ namespace SharedLib
         {
             if (pQ == null || pQ.SQL == null)
                 return new(-1, "Відсутні дані");
+            SQLite OwnDB = null; // З'єднання, створене в цьому методі (лише для RC) - закриваємо в finally. Спільні db/dbConfig/dbMid не чіпаємо.
             try
             {
                 SQLite DB;
@@ -953,7 +954,7 @@ namespace SharedLib
                         break;
                     case eTypeDB.RC:
                         DateTime DT = pQ.CodePeriod.ToString().ToDateTime("yyyyMMdd");
-                        DB = new SQLite(db.GetReceiptFile(DT));
+                        DB = OwnDB = new SQLite(db.GetReceiptFile(DT));
                         break;
                     case eTypeDB.MID:
                         DB = db.dbMid;
@@ -973,6 +974,7 @@ namespace SharedLib
                         return new(-1, "Невідомий тип запиту");
                 }
             }catch (Exception e) { return new(e); }
+            finally { ((IDisposable)OwnDB)?.Dispose(); }
 
             return new(-1, "Нічого не виконали");
         }
