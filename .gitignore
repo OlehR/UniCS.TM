@@ -454,3 +454,4 @@ $RECYCLE.BIN/
 !.vscode/extensions.json
 /Front/Properties/launchSettings.json
 /AvaloniaMain.Desktop/Properties/launchSettings.json
+/Front/appsettings.json
