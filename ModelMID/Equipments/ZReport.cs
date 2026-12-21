@@ -16,6 +16,8 @@ namespace ModelMID.Equipments
         public ZReport(Responce<ResponceReport> pRRR,string pTextReport=null)
         {
             var pR = pRRR.info;
+            NumberReport = pR.docno.ToInt();
+            FiscalNumber = pR.fisid;
             Pays = pR.pays?.Select(p => new Pays(p));
             Taxes = pR.taxes?.Select(pR => new Taxes(pR));
             CountReceipt = pR.receipt.count_p;
@@ -34,8 +36,11 @@ namespace ModelMID.Equipments
                     TextReport = pRRR.pf_text.Substring(pos + 7);
                     TextReport = win1251.GetString(Convert.FromBase64String(TextReport));
                 }
-            }
+            }           
         }
+
+        public int NumberReport { get; set; }
+        public long FiscalNumber { get; set; }
         /// <summary>
         /// По видам операцій (готівка, картка, інші)
         /// </summary>

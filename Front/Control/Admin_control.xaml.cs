@@ -3,7 +3,7 @@ using Front.Equipments;
 using Front.Models;
 using ModelMID;
 using ModelMID.DB;
-using ModernExpo.SelfCheckout.Utils;
+//using ModernExpo.SelfCheckout.Utils;
 using SharedLib;
 using System;
 using System.Collections.Generic;
@@ -115,7 +115,7 @@ namespace Front.Control
         public bool IsControlScale { get { return AllEquipment.Where(x => x.Type == eTypeEquipment.ControlScale).Count() > 0; } }
         public eTypeWorkplace eTypeWorkplaceForXaml { get; set; } = Global.TypeWorkplaceCurrent;
         ObservableCollection<CurentTypeWorkplace> ListTypeWorkplace = new ObservableCollection<CurentTypeWorkplace>();
-        eTypeWorkplace curWorkplace = Global.TypeWorkplaceCurrent == eTypeWorkplace.Both ? eTypeWorkplace.SelfServicCheckout : Global.TypeWorkplaceCurrent;
+        //eTypeWorkplace curWorkplace = Global.TypeWorkplaceCurrent == eTypeWorkplace.Both ? eTypeWorkplace.SelfServicCheckout : Global.TypeWorkplaceCurrent;
         public bool IsPrintOrderReceipt { get => Global.IsPrintOrderReceipt; set { Global.IsPrintOrderReceipt = value; } }
 
         public void ControlScale(double pWeight, bool pIsStable)

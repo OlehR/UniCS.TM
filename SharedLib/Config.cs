@@ -138,7 +138,7 @@ namespace SharedLib
             catch
             { Global.TypeWorkplace = eTypeWorkplace.SelfServicCheckout; }
 
-          
+            Global.TypeWorkplaceCurrent = Global.TypeWorkplace == eTypeWorkplace.Both ? eTypeWorkplace.SelfServicCheckout : Global.TypeWorkplace;
 
             try
             {
@@ -147,10 +147,7 @@ namespace SharedLib
             catch
             { Global.TypePeriod=ePeriod.Day; }
 
-            if (Global.TypeWorkplaceCurrent == eTypeWorkplace.Both)
-                Global.TypeWorkplaceCurrent = eTypeWorkplace.SelfServicCheckout;
-            else
-                Global.TypeWorkplaceCurrent = Global.TypeWorkplace;
+            
 
             try
             {

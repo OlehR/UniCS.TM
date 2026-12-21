@@ -197,5 +197,19 @@ namespace Utils
 
             return dateTime;
         }
+        public static bool IsDefault<T>(this T obj)
+        {
+            return obj.Equals(default(T));
+        }
+
+        public static bool IsNull<T>(this T obj)
+        {
+            return obj == null;
+        }
+
+        public static bool IsNotNull<T>(this T obj)
+        {
+            return !obj.IsNull();
+        }
     }
 }
