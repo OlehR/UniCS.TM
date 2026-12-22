@@ -135,6 +135,11 @@ namespace ModelMID
         /// Відправляти на сервер опереції внесення винесення грошей тільки в Online
         /// </summary>
         public bool IsSendInOutMoneyOnline { get; set; }
+        /// <summary>
+        /// Білий список IP / підмереж (CIDR, напр. "10.1.5.0/24"), яким дозволено звертатись до TCP API (PortAPI).
+        /// Localhost та IP робочих місць з WORKPLACE дозволені завжди. Порожньо або "*" - без обмежень.
+        /// </summary>
+        public string[] ApiAllowedIP { get; set; }
 
     }
 }

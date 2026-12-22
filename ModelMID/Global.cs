@@ -93,6 +93,10 @@ namespace ModelMID
         public static string PathPictures = @"D:\Pictures\";
         public static int PortAPI = 0;
         /// <summary>
+        /// Білий список IP для TCP API з Settings.ApiAllowedIP. Якщо не заданий - "*" (без обмежень).
+        /// </summary>
+        public static string[] ApiAllowedIP { get { return Settings?.ApiAllowedIP?.Length > 0 ? Settings.ApiAllowedIP : ["*"]; } }
+        /// <summary>
         /// Шлях до MID.ini та Key.map
         /// </summary>
         public static string PathIni = @"D:\WORK\CS\UniCS.TM\SharedLib\";

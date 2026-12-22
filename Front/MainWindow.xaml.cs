@@ -381,7 +381,9 @@ namespace Front
 
             if (Global.PortAPI > 0)
             {
-                SocketServer = new SocketServer(Global.PortAPI, Blf.CallBackApi);
+                // Білий список: Settings.ApiAllowedIP + IP робочих місць (WORKPLACE). Читається при кожному підключенні, бо оновлюється синхронізацією.
+                SocketServer = new SocketServer(Global.PortAPI, Blf.CallBackApi,
+                    () => Global.ApiAllowedIP);//.Concat(Global.WorkPlaceByWorkplaceId?.Values.Select(el => el?.IP?.ToString()) ?? []));
                 _ = SocketServer.StartAsync();
             }
             SocketAnsver += (Command, WorkPlace, Ansver) =>

@@ -419,7 +419,8 @@ namespace Front.Equipments
             }
 
         }
-        public Result CallBackApi(string pDataApi)
+        public Result CallBackApi(string pDataApi) => CallBackApi(pDataApi, null);
+        public Result CallBackApi(string pDataApi, IPAddress pIP)
         {
             Result Res = null;
             try
@@ -520,8 +521,10 @@ namespace Front.Equipments
                         break;
                     case eCommand.SQLQuery:
                         CommandAPI<SQLQuery> SQLQuery = JsonSerializer.Deserialize<CommandAPI<SQLQuery>>(pDataApi);
-                        Res = Bl.SQLQuery(SQLQuery.Data);
-                        
+                        //Аудит: фіксуємо кожен віддалений SQL незалежно від рівня логування.
+                        FileLogger.WriteLogMessage(this, nameof(CallBackApi), $"SQLQuery IP=>{pIP} TypeDB=>{SQLQuery?.Data?.TypeDB} QueryType=>{SQLQuery?.Data?.QueryType} CodePeriod=>{SQLQuery?.Data?.CodePeriod} SQL=>{SQLQuery?.Data?.SQL}", eTypeLog.Error);
+                        Res = Bl.SQLQuery(SQLQuery?.Data);
+                        FileLogger.WriteLogMessage(this, nameof(CallBackApi), $"SQLQuery IP=>{pIP} Result=>{Res?.State} {Res?.TextError}", eTypeLog.Error);
                         break;
                 }
             }

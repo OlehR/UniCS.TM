@@ -7,6 +7,7 @@
     <AssemblyVersion>1.0.3.1</AssemblyVersion>
     <FileVersion>1.0.3.1</FileVersion>
     <Nullable>disable</Nullable>
+    <LangVersion>12.0</LangVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

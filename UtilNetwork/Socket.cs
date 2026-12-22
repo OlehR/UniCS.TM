@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Net.Sockets;
 using System.Net;
@@ -13,16 +14,64 @@ namespace UtilNetwork
 {
     public class SocketServer
     {
-        Func<string, Result> Action;
+        Func<string, IPAddress, Result> Action;
+        /// <summary>
+        /// Білий список: IP або IPv4 CIDR ("10.1.5.20", "10.1.5.0/24"), "*" - всі. Читається при кожному підключенні. null - перевірка вимкнена (стара поведінка).
+        /// </summary>
+        IEnumerable<string> GetAllowedIP;
         bool IsStart = false;
         Socket listenSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         IPEndPoint ipPoint = new IPEndPoint(IPAddress.Any, 3443);//(IPAddress.Parse(IP), IpPort);
         int SizeBuffer;
-        public SocketServer(int pPort, Func<string, Result> pS, int pSizeBuffer = 1024)
+        public SocketServer(int pPort, Func<string, Result> pS, int pSizeBuffer = 1024) : this(pPort, (pData, pIP) => pS(pData), null, pSizeBuffer) { }
+
+        /// <summary>
+        /// pS - обробник (дані, IP відправника);
+        /// pGetAllowedIP - білий список (IP / CIDR / "*"), читається при кожному підключенні; null - без перевірки. Localhost дозволено завжди.
+        /// </summary>
+        public SocketServer(int pPort, Func<string, IPAddress, Result> pS, IEnumerable<string> pGetAllowedIP, int pSizeBuffer = 1024)
         {
             Action = pS;
+            GetAllowedIP = pGetAllowedIP;
             ipPoint = new IPEndPoint(IPAddress.Any, pPort);
             SizeBuffer = pSizeBuffer;
+            FileLogger.WriteLogMessage(this, "SocketServer", $"Port=>{pPort} IsCheckIP=>{GetAllowedIP != null}", eTypeLog.Error);
+        }
+
+        /// <summary>
+        /// Чи дозволено IP звертатись до сервера: localhost, pGetAllowedIP (IP / CIDR / "*").
+        /// </summary>
+        public bool IsAllowedIP(IPAddress pIP)
+        {
+            if (GetAllowedIP == null) return true;
+            if (pIP == null) return false;
+            if (pIP.IsIPv4MappedToIPv6) pIP = pIP.MapToIPv4();
+            if (IPAddress.IsLoopback(pIP)) return true;
+            try
+            {
+                return GetAllowedIP?.Any(el => el?.Trim() == "*" || IsIPInRange(pIP, el)) == true;
+            }
+            catch (Exception e) { FileLogger.WriteLogMessage(this, nameof(IsAllowedIP), e); }
+            return false;
+        }
+
+        /// <summary>
+        /// Порівняння IP з "10.1.5.20" або підмережею "10.1.5.0/24" (CIDR лише для IPv4).
+        /// </summary>
+        public static bool IsIPInRange(IPAddress pIP, string pRange)
+        {
+            if (pIP == null || string.IsNullOrWhiteSpace(pRange)) return false;
+            if (pIP.IsIPv4MappedToIPv6) pIP = pIP.MapToIPv4();
+            var Parts = pRange.Trim().Split('/');
+            if (!IPAddress.TryParse(Parts[0], out var Net)) return false;
+            if (Net.IsIPv4MappedToIPv6) Net = Net.MapToIPv4();
+            if (Parts.Length == 1) return pIP.Equals(Net);
+            if (Parts.Length != 2 || !int.TryParse(Parts[1], out int Bits) || Bits < 0 || Bits > 32) return false;
+            if (pIP.AddressFamily != AddressFamily.InterNetwork || Net.AddressFamily != AddressFamily.InterNetwork) return false;
+            uint Mask = Bits == 0 ? 0u : uint.MaxValue << (32 - Bits);
+            uint Ip = BitConverter.ToUInt32(pIP.GetAddressBytes().Reverse().ToArray(), 0);
+            uint N = BitConverter.ToUInt32(Net.GetAddressBytes().Reverse().ToArray(), 0);
+            return (Ip & Mask) == (N & Mask);
         }
 
         //public async Task StartAsync()
@@ -109,10 +158,21 @@ namespace UtilNetwork
 
                     _ = Task.Run(async () =>
                     {
-                        FileLogger.WriteLogMessage(this, nameof(StartAsync), "Connect Socket");
-
+                        IPAddress RemoteIP = null;
                         try
                         {
+                            RemoteIP = (handler.RemoteEndPoint as IPEndPoint)?.Address;
+                            if (RemoteIP?.IsIPv4MappedToIPv6 == true)
+                                RemoteIP = RemoteIP.MapToIPv4();
+                            FileLogger.WriteLogMessage(this, nameof(StartAsync), $"Connect Socket IP=>{RemoteIP}");
+
+                            if (!IsAllowedIP(RemoteIP))
+                            {
+                                // Чужий IP: нічого не читаємо і не відповідаємо, лише фіксуємо спробу.
+                                FileLogger.WriteLogMessage(this, nameof(StartAsync), $"Socket відхилено з'єднання з IP=>{RemoteIP} (немає в білому списку)", eTypeLog.Error);
+                                return;
+                            }
+
                             StringBuilder builder = new StringBuilder();
                             int bytes = 0;
                             byte[] data = new byte[SizeBuffer];
@@ -125,7 +185,7 @@ namespace UtilNetwork
                             }
                             while (handler.Available > 0);
 
-                            var res = Action(builder.ToString());
+                            var res = Action(builder.ToString(), RemoteIP);
 
                             data = Encoding.UTF8.GetBytes(res.ToJSON());
                             FileLogger.WriteLogMessage(this, nameof(StartAsync), $"Socket Відправляємо відповідь {res.ToJSON()}");
